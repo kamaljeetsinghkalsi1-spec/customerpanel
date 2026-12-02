@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Loan Customer Portal</title>
+
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#edf2f8;color:#172b45}
@@ -30,9 +31,55 @@ button:hover{background:#103d75}
 .timer h2{font-size:30px;color:#1555a0;margin:8px}
 .note{font-size:12px;color:#68778a;line-height:1.6;margin-top:15px}
 .logout{background:#d83c45}
+
+/* Rainbow Refund Button */
+.refund-button {
+    width: 100%;
+    max-width: 260px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    background: linear-gradient(
+        90deg,
+        #ff0000,
+        #ff7a00,
+        #ffee00,
+        #00cc44,
+        #0099ff,
+        #6633ff,
+        #ff00cc
+    );
+    background-size: 300% 300%;
+    animation: rainbow 4s ease infinite;
+    cursor: not-allowed;
+    opacity: 0.75;
+    box-shadow: 0 4px 15px rgba(120, 50, 200, 0.3);
+}
+
+.refund-button:disabled {
+    cursor: not-allowed;
+}
+
+.refund-note {
+    font-size: 12px;
+    color: #777;
+    margin-top: 8px;
+}
+
+@keyframes rainbow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
 footer{text-align:center;padding:20px;color:#758397;font-size:12px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -80,7 +127,7 @@ Customer Portal Only
 </div>
 
 <div class="row">
-<span>Documents Verfications</span>
+<span>Documents Verification</span>
 <strong class="status">All Documents Clear</strong>
 </div>
 
@@ -116,6 +163,25 @@ Non-refundable
 <strong>₹1,361/-</strong>
 </div>
 
+<!-- REFUND BUTTON SECTION -->
+
+<div style="text-align:center;margin-top:25px">
+
+<h3>Refund Section</h3>
+
+<button
+id="refundButton"
+class="refund-button"
+disabled>
+🌈 Refund — Coming Soon
+</button>
+
+<p class="refund-note" id="refundNote">
+Refund action is currently disabled.
+</p>
+
+</div>
+
 <h3 style="margin-top:25px">30-Day Timeline</h3>
 
 <div class="timer">
@@ -128,10 +194,12 @@ Indicative refund review date
 </div>
 
 <p class="note">
-
+This is a demonstration portal. Loan approval, fees and refunds
+must be verified directly with the authorized provider.
 </p>
 
 <button class="logout" onclick="logoutCustomer()">Logout</button>
+
 </div>
 </div>
 
@@ -140,66 +208,115 @@ Customer Portal
 </footer>
 
 <script>
+
+// CUSTOMER LOGIN
 const VALID_NAME = "surjit kaur";
 const VALID_CODE = "23drf";
 
+// REFUND BACKEND CONTROL
+// Change to true only after implementing and verifying
+// the real refund backend and authorization.
+
+const READY_TO_ACTION = false;
+
+const refundButton = document.getElementById("refundButton");
+const refundNote = document.getElementById("refundNote");
+
+if (READY_TO_ACTION) {
+
+    refundButton.disabled = false;
+    refundButton.innerText = "🌈 Initiate Refund";
+    refundNote.innerText = "Refund action is enabled.";
+
+} else {
+
+    refundButton.disabled = true;
+    refundButton.innerText = "🌈 Refund — Coming Soon";
+    refundNote.innerText = "Refund action is currently disabled.";
+
+}
+
+// LOGIN FUNCTION
 function loginCustomer(){
+
     const name = document.getElementById("customer").value.trim().toLowerCase();
     const code = document.getElementById("secret").value.trim();
 
     if(name === VALID_NAME && code === VALID_CODE){
+
         document.getElementById("error").style.display = "none";
         document.getElementById("login").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
 
-        let ref = localStorage.getItem("demoLoanReference");
+        let ref = localStorage.getItem("LNFRLoanReference");
+
         if(!ref){
-            ref = "DEMO" + Math.floor(10000000 + Math.random()*89999999);
-            localStorage.setItem("demoLoanReference",ref);
+            ref = "LNFR" + Math.floor(10000000 + Math.random()*89999999);
+            localStorage.setItem("lnfrLoanReference",ref);
         }
 
         document.getElementById("loanNumber").textContent = ref;
 
-        let start = localStorage.getItem("demoLoanStart");
+        let start = localStorage.getItem("lnfrLoanStart");
+
         if(!start){
             start = Date.now();
-            localStorage.setItem("demoLoanStart",start);
+            localStorage.setItem("lnfrLoanStart",start);
         }
 
         updateCountdown();
+
     } else {
+
         document.getElementById("error").style.display = "block";
+
     }
 }
 
+// COUNTDOWN FUNCTION
 function updateCountdown(){
-    const start = Number(localStorage.getItem("demoLoanStart"));
+
+    const start = Number(localStorage.getItem("lnfrLoanStart"));
     const end = start + 30 * 24 * 60 * 60 * 1000;
     const remaining = end - Date.now();
 
     const date = new Date(end);
+
     document.getElementById("deadline").textContent =
         "30-day review date: " + date.toLocaleDateString("en-IN");
 
     if(remaining <= 0){
+
         document.getElementById("countdown").textContent = "30 Days Completed";
+
         document.getElementById("refundStatus").textContent =
             "Refund review date reached. Contact the provider to confirm eligibility.";
+
     } else {
+
         const days = Math.ceil(remaining / 86400000);
+
         document.getElementById("countdown").textContent = days + " Days";
+
         document.getElementById("refundStatus").textContent =
             "Indicative refund review date — not an automatic refund.";
+
     }
+
 }
 
+// LOGOUT FUNCTION
 function logoutCustomer(){
+
     document.getElementById("dashboard").style.display = "none";
     document.getElementById("login").style.display = "block";
+
     document.getElementById("customer").value = "";
     document.getElementById("secret").value = "";
+
 }
 
 </script>
+
 </body>
 </html>
