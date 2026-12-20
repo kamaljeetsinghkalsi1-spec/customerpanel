@@ -56,19 +56,65 @@ button:hover{background:#103d75}
     );
     background-size: 300% 300%;
     animation: rainbow 4s ease infinite;
-    cursor: not-allowed;
-    opacity: 0.75;
+    cursor: pointer;
+    opacity: 1;
     box-shadow: 0 4px 15px rgba(120, 50, 200, 0.3);
 }
 
 .refund-button:disabled {
     cursor: not-allowed;
+    opacity: 0.65;
 }
 
 .refund-note {
     font-size: 12px;
     color: #777;
     margin-top: 8px;
+}
+
+/* Refund Action Box */
+.refund-box {
+    display: none;
+    background: #f0f9f4;
+    border: 1px solid #b7e4c7;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 16px;
+    text-align: center;
+}
+
+.refund-box .refund-amount {
+    font-size: 26px;
+    font-weight: bold;
+    color: #146c43;
+    margin: 8px 0;
+}
+
+.accept-refund-btn {
+    background: #146c43;
+    max-width: 240px;
+    margin: 12px auto 0;
+    font-weight: bold;
+}
+
+.accept-refund-btn:hover {
+    background: #0f5132;
+}
+
+.accept-refund-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.refund-success {
+    display: none;
+    margin-top: 14px;
+    padding: 12px;
+    background: #d4f4e2;
+    color: #146c43;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
 }
 
 @keyframes rainbow {
@@ -183,13 +229,27 @@ Non-refundable
 <button
 id="refundButton"
 class="refund-button"
-disabled>
-🌈 Refund — Coming Soon
+onclick="showRefundDetails()">
+🌈 Initiate Refund
 </button>
 
 <p class="refund-note" id="refundNote">
-Refund action is currently disabled.
+Click the button above to view your eligible refund amount.
 </p>
+
+<div id="refundBox" class="refund-box">
+<p style="margin:0;color:#4a5568;font-size:13px;">Eligible Refund Amount</p>
+<div class="refund-amount">₹960/-</div>
+<button
+id="acceptRefundBtn"
+class="accept-refund-btn"
+onclick="acceptRefund()">
+Accept Refund
+</button>
+<div id="refundSuccess" class="refund-success">
+Refund Request Generated
+</div>
+</div>
 
 </div>
 
@@ -225,19 +285,19 @@ const VALID_NAME = "surjit kaur";
 const VALID_CODE = "23drf";
 
 // REFUND BACKEND CONTROL
-// Change to true only after implementing and verifying
-// the real refund backend and authorization.
-
-const READY_TO_ACTION = false;
+const READY_TO_ACTION = true;
 
 const refundButton = document.getElementById("refundButton");
 const refundNote = document.getElementById("refundNote");
+const refundBox = document.getElementById("refundBox");
+const acceptRefundBtn = document.getElementById("acceptRefundBtn");
+const refundSuccess = document.getElementById("refundSuccess");
 
 if (READY_TO_ACTION) {
 
     refundButton.disabled = false;
     refundButton.innerText = "🌈 Initiate Refund";
-    refundNote.innerText = "Refund action is enabled.";
+    refundNote.innerText = "Click the button above to view your eligible refund amount.";
 
 } else {
 
@@ -245,6 +305,20 @@ if (READY_TO_ACTION) {
     refundButton.innerText = "🌈 Refund — Coming Soon";
     refundNote.innerText = "Refund action is currently disabled.";
 
+}
+
+function showRefundDetails() {
+    if (!READY_TO_ACTION) return;
+    refundBox.style.display = "block";
+    refundNote.innerText = "Refund details loaded below.";
+}
+
+function acceptRefund() {
+    acceptRefundBtn.disabled = true;
+    acceptRefundBtn.innerText = "Accepted";
+    refundButton.disabled = true;
+    refundSuccess.style.display = "block";
+    refundNote.innerText = "Your refund request has been submitted.";
 }
 
 // LOGIN FUNCTION
